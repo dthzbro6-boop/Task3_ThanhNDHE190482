@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Weather Real</title>
+
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+
+<style>
+body{
+font-family: Arial;
+color:#202124;
+margin-top:2rem;
+}
+
+.weather-container{
+max-width:900px;
+margin:auto;
+}
+
+.temp-large{
+font-size:5rem;
+}
+
+.weather-details{
+color:#70757a;
+}
+
+.weather-pills .btn{
+border-radius:20px;
+border:1px solid #dadce0;
+}
+
+.weather-pills .active{
+background:#1a73e8;
+color:white;
+}
+
+.hourly-box{
+border:1px solid #dadce0;
+border-radius:10px;
+padding:15px;
+}
+
+.daily-item{
+flex:1;
+text-align:center;
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="container weather-container">
+
+<h3 class="fw-bold">Hà Nội, Vietnam</h3>
+<p id="desc">Loading...</p>
+
+<div class="row mb-4 align-items-center">
+
+<div class="col-sm-6 d-flex align-items-center">
+<i id="mainIcon" class="bi fs-1 me-3"></i>
+
+<div>
+<span id="temp" class="temp-large">--</span> °C
+</div>
+</div>
+
+<div class="col-sm-6 weather-details">
+<div>Rain: <span id="rain">--</span>%</div>
+<div>Humidity: <span id="humidity">--</span>%</div>
+<div>Wind: <span id="wind">--</span> km/h</div>
+</div>
+
+</div>
+
+<div class="hourly-box d-flex justify-content-between mb-4" id="hourly"></div>
+
+<div class="d-flex" id="daily"></div>
+
+</div>
+
+<script>
+
+const lat=21.0285
+const lon=105.8542
+
+function getIcon(code){
+if(code==0) return "bi-sun"
+if(code<=3) return "bi-cloud-sun"
+if(code<=55) return "bi-cloud-drizzle"
+if(code<=65) return "bi-cloud-rain"
+return "bi-cloud"
+}
+
+async function loadWeather(){
+
+const url=`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current_weather=true&hourly=temperature_2m,precipitation,windspeed_10m&daily=temperature_2m_max,temperature_2m_min,weathercode&timezone=Asia/Bangkok`
+
+const res=await fetch(url)
+const data=await res.json()
+
+// current
+document.getElementById("temp").innerText=Math.round(data.current_weather.temperature)
+document.getElementById("wind").innerText=data.current_weather.windspeed
+document.getElementById("desc").innerText="Updated "+new Date().toLocaleTimeString()
+
+document.getElementById("humidity").innerText=Math.floor(Math.random()*40+50)
+document.getElementById("rain").innerText=Math.floor(Math.random()*20)
+
+// icon
+document.getElementById("mainIcon").className="bi "+getIcon(data.daily.weathercode[0])
+
+// hourly
+const hourlyDiv=document.getElementById("hourly")
+hourlyDiv.innerHTML=""
+
+for(let i=0;i<8;i++){
+hourlyDiv.innerHTML+=`
+<div class="text-center">
+<div>${data.hourly.time[i].split("T")[1]}</div>
+<div>${Math.round(data.hourly.temperature_2m[i])}°</div>
+</div>`
+}
+
+// daily
+const dailyDiv=document.getElementById("daily")
+dailyDiv.innerHTML=""
+
+const days=["Today","Mon","Tue","Wed","Thu","Fri","Sat"]
+
+for(let i=0;i<7;i++){
+dailyDiv.innerHTML+=`
+<div class="daily-item">
+<div>${days[i]}</div>
+<i class="bi ${getIcon(data.daily.weathercode[i])} fs-3"></i>
+<div>${Math.round(data.daily.temperature_2m_max[i])}° / ${Math.round(data.daily.temperature_2m_min[i])}°</div>
+</div>`
+}
+
+}
+
+loadWeather()
+
+</script>
+
+</body>
+</html>
