@@ -130,14 +130,26 @@ hourlyDiv.innerHTML+=`
 const dailyDiv=document.getElementById("daily")
 dailyDiv.innerHTML=""
 
-const days=["Today","Mon","Tue","Wed","Thu","Fri","Sat"]
+function getDayName(dateStr, index){
+  const date = new Date(dateStr)
+
+  if(index === 0) return "Today"
+
+  return date.toLocaleDateString("en-US", { weekday: "short" })
+}
 
 for(let i=0;i<7;i++){
+
+const dayName = getDayName(data.daily.time[i], i)
+
 dailyDiv.innerHTML+=`
 <div class="daily-item">
-<div>${days[i]}</div>
+<div>${dayName}</div>
 <i class="bi ${getIcon(data.daily.weathercode[i])} fs-3"></i>
-<div>${Math.round(data.daily.temperature_2m_max[i])}° / ${Math.round(data.daily.temperature_2m_min[i])}°</div>
+<div>
+${Math.round(data.daily.temperature_2m_max[i])}° /
+${Math.round(data.daily.temperature_2m_min[i])}°
+</div>
 </div>`
 }
 
